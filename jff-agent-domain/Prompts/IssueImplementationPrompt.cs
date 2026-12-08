@@ -34,6 +34,10 @@ public static class IssueImplementationPrompt
         5. Fix any problems found.
         6. Review the changes before finishing.
 
+        Run `git diff --check` on your task changes before committing. If it reports whitespace
+        in files changed by this task, fix it. If it reports a line that was already present in
+        the base branch, record it as pre-existing and leave that unrelated line unchanged.
+
         ### STAGE 3 — PULL REQUEST
 
         After completing the implementation and running the relevant available checks:

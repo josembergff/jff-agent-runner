@@ -222,7 +222,7 @@ The runner configures unattended execution for Codex, Claude Code and OpenCode. 
 | Agent | Command | Arguments |
 | --- | --- | --- |
 | Claude Code | `claude` | `--dangerously-skip-permissions` (added automatically if missing) |
-| Codex | `codex` | `--model gpt-6-luna --config model_reasoning_effort=low` (approval, workspace-write sandbox, network access and per-checkout trust are set automatically) |
+| Codex | `codex` | `--model gpt-6-luna --config model_reasoning_effort=low` (approval, workspace-write sandbox, Git metadata writes, network access and per-checkout trust are set automatically) |
 | OpenCode | `opencode` | `--model ollama/<model>` (add the model you use; `--auto` is added automatically) |
 
 Codex trust is scoped to the execution checkout for that launch; the runner does not edit the user's Codex configuration or require `sudo`. Claude Code and OpenCode receive their prompt through native startup options. Future or other CLIs need their own unattended arguments configured here; their permission and first-run trust behavior is CLI-specific.
