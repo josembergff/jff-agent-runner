@@ -99,6 +99,9 @@ public class ExecutionService : DefaultService, IExecutionService
                     agentArguments = AppendOptionIfMissing(agentArguments, "--ask-for-approval", "never");
 
                 agentArguments = AppendOptionIfMissing(agentArguments, "--sandbox", "workspace-write");
+                // Git branch, index and commit operations require writes under .git.
+                // Keep Codex sandboxed to this checkout while enabling those operations.
+                agentArguments = AppendConfigOverrideIfMissing(agentArguments, "sandbox_workspace_write.writable_roots=['.git']");
                 agentArguments = AppendConfigOverrideIfMissing(
                     agentArguments,
                     "sandbox_workspace_write.network_access=true");
