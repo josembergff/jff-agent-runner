@@ -36,6 +36,7 @@ builder.Services.AddScoped<IExecutionService, ExecutionService>();
 builder.Services.AddSingleton<IGitHubCli, GitHubCli>();
 builder.Services.AddSingleton<ITmuxExecutor, TmuxExecutor>();
 builder.Services.AddSingleton<IExecutionWorkspace, ExecutionWorkspace>();
+builder.Services.AddScoped<IActiveExecutionLookup, ActiveExecutionLookup>();
 builder.Services.AddScoped<IPasswordHasher<Configuration>, PasswordHasher<Configuration>>();
 builder.Services.AddRazorComponents().AddInteractiveServerComponents();
 builder.Services.AddRazorPages();

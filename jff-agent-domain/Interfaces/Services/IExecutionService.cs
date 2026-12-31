@@ -6,5 +6,7 @@ namespace domain.interfaces.services;
 
 public interface IExecutionService : IDefaultService
 {
+    Task<IReadOnlySet<int>> GetActiveIssueNumbersAsync(int projectId);
+
     Task<Result> CreateAsync(Execution execution);
 }

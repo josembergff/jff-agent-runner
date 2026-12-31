@@ -53,6 +53,7 @@ builder.Logging.AddSerilog(Log.Logger);
 builder.Services.AddSingleton<IGitHubCli, GitHubCli>();
 builder.Services.AddSingleton<ITmuxExecutor, TmuxExecutor>();
 builder.Services.AddSingleton<IExecutionWorkspace, ExecutionWorkspace>();
+builder.Services.AddSingleton<IActiveExecutionLookup, ActiveExecutionLookup>();
 builder.Services.AddSingleton<IDefaultRepository, DefaultRepository<JffAgentDbContext>>();
 
 // Domain / Services
