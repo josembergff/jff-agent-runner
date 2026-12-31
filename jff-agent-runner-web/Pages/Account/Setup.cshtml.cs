@@ -24,7 +24,7 @@ public class SetupModel(JffAgentDbContext db, IPasswordHasher<Configuration> has
         db.Configurations.Add(config);
         await db.SaveChangesAsync();
         await SignInAsync(config.Username);
-        return Redirect("/");
+        return Redirect("/executions");
     }
     private async Task SignInAsync(string username) => await HttpContext.SignInAsync(CookieAuthenticationDefaults.AuthenticationScheme, new ClaimsPrincipal(new ClaimsIdentity([new Claim(ClaimTypes.Name, username)], CookieAuthenticationDefaults.AuthenticationScheme)));
     public class SetupInput

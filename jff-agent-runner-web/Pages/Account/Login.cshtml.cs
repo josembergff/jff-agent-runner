@@ -17,7 +17,7 @@ public class LoginModel(JffAgentDbContext db, IPasswordHasher<Configuration> has
     public async Task<IActionResult> OnGetAsync()
     {
         if (!await db.Configurations.AnyAsync()) return RedirectToPage("/Account/Setup");
-        if (User.Identity?.IsAuthenticated == true) return Redirect("/");
+        if (User.Identity?.IsAuthenticated == true) return Redirect("/executions");
         return Page();
     }
     public async Task<IActionResult> OnPostAsync()
@@ -31,7 +31,7 @@ public class LoginModel(JffAgentDbContext db, IPasswordHasher<Configuration> has
         }
         var identity = new ClaimsIdentity([new Claim(ClaimTypes.Name, config.Username)], CookieAuthenticationDefaults.AuthenticationScheme);
         await HttpContext.SignInAsync(CookieAuthenticationDefaults.AuthenticationScheme, new ClaimsPrincipal(identity));
-        return Redirect("/");
+        return Redirect("/executions");
     }
     public class LoginInput
     {
