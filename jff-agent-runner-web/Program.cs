@@ -38,6 +38,7 @@ builder.Services.AddSingleton<ITmuxExecutor, TmuxExecutor>();
 builder.Services.AddSingleton<IExecutionWorkspace, ExecutionWorkspace>();
 builder.Services.AddScoped<IPasswordHasher<Configuration>, PasswordHasher<Configuration>>();
 builder.Services.AddRazorComponents().AddInteractiveServerComponents();
+builder.Services.AddScoped<DashboardNavigationState>();
 builder.Services.AddRazorPages();
 builder.Services.AddHttpContextAccessor();
 builder.Services.AddAuthentication(CookieAuthenticationDefaults.AuthenticationScheme).AddCookie(options =>
