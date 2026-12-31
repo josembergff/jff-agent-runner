@@ -8,20 +8,24 @@ using JffCsharpTools.Application.Services;
 using JffCsharpTools.Domain.Exceptions;
 using JffCsharpTools.Domain.Interfaces.Repositories;
 using Microsoft.Extensions.Logging;
+using System.Collections.Concurrent;
 using System.Text.RegularExpressions;
 
 namespace Domain.Services;
 
 public class ExecutionService : DefaultService, IExecutionService
 {
+    private static readonly ConcurrentDictionary<string, SemaphoreSlim> RepositoryIssueLocks = new(StringComparer.OrdinalIgnoreCase);
     private readonly ITmuxExecutor tmuxExecutor;
     private readonly IExecutionWorkspace executionWorkspace;
+    private readonly IActiveExecutionLookup activeExecutionLookup;
     private readonly ILogger<ExecutionService> logger;
 
-    public ExecutionService(IDefaultRepository repository, ITmuxExecutor tmuxExecutor, IExecutionWorkspace executionWorkspace, ILogger<ExecutionService> logger) : base(repository)
+    public ExecutionService(IDefaultRepository repository, ITmuxExecutor tmuxExecutor, IExecutionWorkspace executionWorkspace, IActiveExecutionLookup activeExecutionLookup, ILogger<ExecutionService> logger) : base(repository)
     {
         this.tmuxExecutor = tmuxExecutor;
         this.executionWorkspace = executionWorkspace;
+        this.activeExecutionLookup = activeExecutionLookup;
         this.logger = logger;
     }
     public async Task<Result> CreateAsync(Execution execution)
@@ -39,6 +43,15 @@ public class ExecutionService : DefaultService, IExecutionService
 
         if (agent is null)
             throw new DomainException("Agent not found.");
+
+        var repositorySegments = project.RepositoryUrl.Trim().TrimEnd('/').Split('/', StringSplitOptions.RemoveEmptyEntries);
+        var repositoryIdentity = string.Join('/', repositorySegments.TakeLast(2)).Replace(".git", string.Empty, StringComparison.OrdinalIgnoreCase);
+        var issueLock = RepositoryIssueLocks.GetOrAdd($"{repositoryIdentity}#{execution.IssueNumber}", _ => new SemaphoreSlim(1, 1));
+        await issueLock.WaitAsync();
+        try
+        {
+            if (await activeExecutionLookup.HasActiveExecutionAsync(project.RepositoryUrl, execution.IssueNumber))
+                return Result.Fail("An active execution already exists for this repository issue. The issue selector has been reloaded.");
 
         // 4. Generate session name
         var sessionName = $"jff-{execution.Id}";
@@ -179,6 +192,20 @@ public class ExecutionService : DefaultService, IExecutionService
 
             return Result.Fail(ex);
         }
+        }
+        finally
+        {
+            issueLock.Release();
+        }
+    }
+
+    public async Task<IReadOnlySet<int>> GetActiveIssueNumbersAsync(int projectId)
+    {
+        var project = await defaultRepository.GetByKey<Project, int>(projectId);
+        if (project is null)
+            throw new DomainException("Project not found.");
+
+        return await activeExecutionLookup.GetActiveIssueNumbersAsync(project.RepositoryUrl);
     }
 
     private static string AppendOptionIfMissing(string arguments, string option, string value) =>
